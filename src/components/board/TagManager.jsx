@@ -1,10 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useConfirm } from '../../lib/confirm.js';
 
 export default function TagManager({ tags, onAdd, onRename, onDelete, onClose }) {
     const [name, setName] = useState('');
     const [editId, setEditId] = useState(null);
     const [editName, setEditName] = useState('');
     const [error, setError] = useState('');
+    const askConfirm = useConfirm();
+
+    // Escape parity with the confirmation dialog (this overlay used to ignore it).
+    // Skipped while a <dialog> is open, so dismissing the prompt does not also close
+    // the tag manager behind it.
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+            onClose();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+
+    async function removeTag(tag, trigger) {
+        const yes = await askConfirm({
+            title: `Delete tag #${tag.name}?`,
+            message: 'It will be removed from all todos.',
+            restoreFocus: trigger,
+        });
+        if (!yes) return;
+        try {
+            await onDelete(tag.id);
+        } catch (err) {
+            setError(err.message);
+        }
+    }
 
     async function submitAdd(e) {
         e.preventDefault();
@@ -87,11 +115,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                     </button>
                                     <button
                                         className="text-xs text-danger hover:text-danger-soft"
-                                        onClick={async () => {
-                                            if (confirm(`Delete tag #${t.name}? It will be removed from all todos.`)) {
-                                                await onDelete(t.id);
-                                            }
-                                        }}
+                                        onClick={(e) => removeTag(t, e.currentTarget)}
                                     >
                                         delete
                                     </button>

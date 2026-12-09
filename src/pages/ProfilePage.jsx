@@ -134,7 +134,7 @@ export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
             </header>
 
             {error && (
-                <div className="mb-3 rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
+                <div role="alert" className="mb-3 rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
                     {error}
                 </div>
             )}

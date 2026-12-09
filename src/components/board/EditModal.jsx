@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { STATUSES } from '../../lib/statuses.js';
+import { useConfirm } from '../../lib/confirm.js';
 
 export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCreateTag }) {
     const [title, setTitle] = useState(todo.title);
@@ -12,6 +13,39 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
     const [newTag, setNewTag] = useState('');
     const [creating, setCreating] = useState(false);
     const [tagError, setTagError] = useState('');
+    const [deleting, setDeleting] = useState(false);
+    const askConfirm = useConfirm();
+    const deleteBtnRef = useRef(null);
+
+    // Escape closes this modal, like the new confirmation dialog does (parity — the
+    // hand-rolled overlay used to ignore it). Ignored while a <dialog> is open: its own
+    // Escape handling and this window listener would otherwise close both at once.
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+            onClose();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+
+    async function remove() {
+        if (deleting) return;
+        const shown = title.trim() || todo.title;
+        const yes = await askConfirm({
+            title: 'Delete this todo?',
+            message: `“${shown}” will be deleted.`,
+            restoreFocus: deleteBtnRef.current,
+        });
+        if (!yes) return;
+        setDeleting(true);
+        try {
+            await onDelete(); // Board hands the modal a throwing delete: the message belongs here
+        } catch (e) {
+            setError(e.message);
+            setDeleting(false);
+        }
+    }
 
     function toggleTag(id) {
         setTagIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
@@ -109,12 +143,12 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
                 {error && <p className="mt-3 text-sm text-danger">{error}</p>}
                 <div className="mt-5 flex items-center justify-between">
                     <button
-                        onClick={() => {
-                            if (confirm('Delete this todo?')) onDelete();
-                        }}
-                        className="text-sm text-danger hover:text-danger-soft"
+                        ref={deleteBtnRef}
+                        onClick={remove}
+                        disabled={deleting}
+                        className="text-sm text-danger hover:text-danger-soft disabled:opacity-50"
                     >
-                        Delete
+                        {deleting ? 'Deleting…' : 'Delete'}
                     </button>
                     <div className="flex gap-2">
                         <button className="btn-secondary" onClick={onClose}>
