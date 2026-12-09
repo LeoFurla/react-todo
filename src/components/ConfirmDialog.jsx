@@ -78,13 +78,14 @@ export default function ConfirmDialog({ request, onSettle }) {
                         {request.message}
                     </p>
                 )}
-                {/* Cancel first in the DOM: left on desktop, top on mobile, so the
-                    reading order matches what you see. */}
-                <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <button ref={cancelRef} type="submit" value={CONFIRM_NO} disabled={busy} className="btn-secondary w-full sm:w-auto">
+                {/* Cancel first in the DOM = leftmost. One row at every width: the
+                    two labels are short enough that a phone shows them side by side
+                    too (a stacked pair just makes the destructive one bigger). */}
+                <div className="mt-5 flex justify-end gap-2">
+                    <button ref={cancelRef} type="submit" value={CONFIRM_NO} disabled={busy} className="btn-secondary">
                         {request.cancelLabel}
                     </button>
-                    <button type="button" onClick={() => finish(CONFIRM_YES)} disabled={busy} className="btn-danger w-full sm:w-auto">
+                    <button type="button" onClick={() => finish(CONFIRM_YES)} disabled={busy} className="btn-danger">
                         {request.confirmLabel}
                     </button>
                 </div>
