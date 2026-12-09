@@ -4,6 +4,21 @@ All notable changes to react-todo are documented here.
 
 > Releases before 2.0.0 are not documented individually - the git history was squashed into an initial commit.
 
+## [3.3.1] - 2026-12-09
+
+Operational hardening: no application code changed, nothing visible in the UI.
+
+### Changed
+- **The data volumes are now `external`.** `react-todo_pgdata` and `react-todo_avatars` are declared `external: true` in `compose.yml`, so compose never creates and never removes them: `docker compose down -v` — the one command that would destroy this app — can no longer reach them. Verified against a scratch compose project: a normal declared volume is removed by `-v`, an external one survives with `PG_VERSION` and its data intact, and a missing external volume makes `up -d` fail with `external volume "react-todo_pgdata" not found` instead of silently booting an empty database. Before this, `react-todo_avatars` was compose-owned (removable) and `react-todo_pgdata` carried no compose labels at all — an accident of the `react-app` → `react-todo` rename, not a guarantee.
+- `scripts/backup.sh` now backs up what the app actually owns: the nightly `pg_dump` **plus a tar of the `react-todo_avatars` volume** (uploaded profile pictures were not backed up at all), and both archives are `gzip -t`-verified before the run counts as a success. Each night now writes a one-line success record to `cron.log` — that log had been empty for a month, which is indistinguishable from the job not running.
+
+### Added
+- `healthcheck` on the app container: Node's own `fetch` against `/api/me` (`node:22-alpine` has no curl), and it is healthy only when that route answers **401** — the signal that the server *and* Postgres are both reachable (a dead DB answers 500 instead). 30 s interval, 3 retries, 15 s start period. Observability only: a compose healthcheck gates `depends_on` and makes `docker ps` truthful, but nothing on this host restarts an unhealthy container by itself.
+- `scripts/restore-drill.sh` — restores a dump into a throwaway Postgres (its own volume, `127.0.0.1:5544`, the scratch port the API tests already use) with `ON_ERROR_STOP=1`, prints restored row counts per table next to the live counts, then tears itself down (`--keep` leaves it up for `npm test`). The live database is never touched.
+
+### Known limit (recorded, not fixed here)
+The dumps live on the same single nvme as the data they protect — the host has one disk and `/DATA` and `/var/lib/docker` are both `nvme0n1p2`. They cover a volume deleted by mistake or a bad deploy; they do not cover a failed disk or an `rm -rf /DATA`. An off-disk second copy is an open item.
+
 ## [3.3.0] - 2026-12-09
 
 ### Added
