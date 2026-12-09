@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { STATUSES } from '../../lib/statuses.js';
+import { useConfirm } from '../../lib/confirm.js';
 
 function dueDateInfo(dueDate, completed) {
     if (!dueDate) return null;
@@ -15,6 +16,10 @@ function dueDateInfo(dueDate, completed) {
 
 export default function CardBody({ todo, tags, onClick, onDelete, onStatusChange, overlay, completed }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const askConfirm = useConfirm();
+    // The delete prompt hands the focus back to the ⋮ button, not to the menu item,
+    // which unmounts together with the menu.
+    const menuBtnRef = useRef(null);
     const due = dueDateInfo(todo.dueDate, completed);
 
     async function setStatus(status) {
@@ -35,6 +40,7 @@ export default function CardBody({ todo, tags, onClick, onDelete, onStatusChange
                 </p>
                 {onDelete && !overlay && (
                     <button
+                        ref={menuBtnRef}
                         onClick={(e) => {
                             e.stopPropagation();
                             setMenuOpen((o) => !o);
@@ -74,9 +80,17 @@ export default function CardBody({ todo, tags, onClick, onDelete, onStatusChange
                         ))}
                         <button
                             className="block w-full px-3 py-1.5 text-left text-danger hover:bg-raised-hover"
-                            onClick={() => {
+                            onClick={async () => {
+                                // Close the menu first: the card may be gone by the time
+                                // the answer comes back, and a menu open behind the dialog
+                                // is undefined state.
                                 setMenuOpen(false);
-                                if (confirm('Delete this todo?')) onDelete();
+                                const yes = await askConfirm({
+                                    title: 'Delete this todo?',
+                                    message: `“${todo.title}” will be deleted.`,
+                                    restoreFocus: menuBtnRef.current,
+                                });
+                                if (yes) await onDelete();
                             }}
                         >
                             Delete

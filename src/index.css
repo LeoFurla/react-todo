@@ -58,6 +58,8 @@
     --color-danger-soft: #b91c1c; /* red-700   */
     --color-danger-bg: #fef2f2; /* red-50    */
     --color-danger-border: #fecaca; /* red-200   */
+    --color-danger-hover: #991b1b; /* red-800   — hover of a FILLED danger button */
+    --color-danger-contrast: #ffffff; /* text on a danger fill: 6.5:1 on red-700 */
     --color-warning: #b45309; /* amber-700 */
     --color-success: #047857; /* emerald-700 */
 }
@@ -92,6 +94,9 @@
     --color-danger-soft: #fca5a5; /* red-300  */
     --color-danger-bg: #450a0a80; /* red-950 @ 50 % */
     --color-danger-border: #7f1d1d; /* red-900  */
+    --color-danger-hover: #fca5a5; /* red-300  */
+    --color-danger-contrast: #020617; /* slate-950 — WHITE text on a red-400 fill is only
+       2.8:1, so the filled danger button flips its text to the dark ink instead. */
     --color-warning: #fbbf24; /* amber-400  */
     --color-success: #34d399; /* emerald-400 */
 }
@@ -121,6 +126,13 @@
         @apply rounded-lg bg-raised px-4 py-2 text-sm text-ink-soft hover:bg-raised-hover;
     }
 
+    /* The destructive confirm button: a FILL, so it cannot be mistaken for the
+       .btn-secondary next to it. Text comes from danger-contrast because the danger
+       FILL is a light red in dark mode. */
+    .btn-danger {
+        @apply rounded-lg bg-danger px-4 py-2 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50;
+    }
+
     /* Icon-button style shared by the board topbar controls (logout, theme). */
     .btn-icon {
         @apply grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink-bright;
@@ -130,6 +142,45 @@
     .drag-overlay-in {
         animation: drag-overlay-in 160ms ease-out;
     }
+}
+
+/*
+ * The confirmation dialog (see ideas/react-todo/FEATURES/confirm-dialog.md).
+ *
+ * The UA paints <dialog> with its own background, border, padding, `margin: auto` and
+ * a viewport-based max-inline-size/max-block-size — all reset here: the card must be
+ * drawn by the theme tokens, and the element has to FILL the viewport for a backdrop
+ * click to be detectable at all. ::backdrop is painted but is not an event target, so
+ * "clicked outside the card" is only observable when the click hits the dialog element.
+ *
+ * `display` is set on [open] only: the UA hides a closed dialog with
+ * `dialog:not([open]) { display: none }`, and an author `display` on the element
+ * outranks that UA rule, which would leave closed dialogs on the page.
+ * Unlayered on purpose, so it outranks both the UA sheet and the components layer.
+ */
+dialog.confirm-dialog[open] {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    max-inline-size: none;
+    max-block-size: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+}
+
+/* The same scrim the hand-rolled EditModal/TagManager overlays use, so the modal
+   follows light/dark for free. Without this the UA's own scrim shows. */
+dialog.confirm-dialog[open]::backdrop {
+    background: var(--color-scrim);
 }
 
 @keyframes drag-overlay-in {

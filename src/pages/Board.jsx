@@ -191,11 +191,17 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
         load();
     }
 
-    async function handleDeleteTodo(id) {
+    // The prompt itself is answered inside the components (see lib/confirm.js); the
+    // board runs the delete and decides where a failure surfaces: the card-menu path
+    // reports in the board banner, the edit modal gets the rejecting promise and shows
+    // its own inline error. Before this, a failed delete was an unhandled rejection.
+    async function deleteTodo(id) {
         await api.deleteTodo(id);
         setEditing(null);
         load();
     }
+
+    const handleDeleteTodo = (id) => deleteTodo(id).catch((e) => setError(e.message));
 
     const toggleColumn = (id) => setCollapsed((cur) => ({ ...cur, [id]: !cur[id] }));
 
@@ -276,7 +282,7 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
             </header>
 
             {error && (
-                <div className="mb-3 flex items-center justify-between rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
+                <div role="alert" className="mb-3 flex items-center justify-between rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
                     <span>{error}</span>
                     <button onClick={() => setError('')} className="hover:text-danger-soft">✕</button>
                 </div>
@@ -320,7 +326,7 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
                     todo={editing}
                     tags={tagList}
                     onSave={handleSaveEdit}
-                    onDelete={() => handleDeleteTodo(editing.id)}
+                    onDelete={() => deleteTodo(editing.id)}
                     onClose={() => setEditing(null)}
                     onCreateTag={async (name) => {
                         const t = await api.createTag(name);

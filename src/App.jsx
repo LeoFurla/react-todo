@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from './lib/api.js';
+import { ConfirmContext, useConfirmHost } from './lib/confirm.js';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Board from './pages/Board.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -48,6 +50,10 @@ export default function App() {
         if (user) theme.sync(user.theme); // login or /api/me refresh: server wins
     }, [user]);
 
+    // One confirmation dialog for the whole session: the board (card menu, edit
+    // modal) and the profile page (tag manager) all reach it through useConfirm().
+    const confirmHost = useConfirmHost();
+
     // Picking up username/avatar changes made on the profile page
     const prevView = useRef(view);
     useEffect(() => {
@@ -59,32 +65,40 @@ export default function App() {
         return <div className="grid min-h-screen place-items-center bg-canvas text-ink-muted">Loading…</div>;
     }
     if (!user) return <AuthPage onAuth={setUser} />;
-    if (view === 'profile') {
-        return (
+
+    const screen =
+        view === 'profile' ? (
             <ProfilePage
                 user={user}
                 theme={theme}
                 onBack={() => changeView('board')}
                 onUserChanged={(username) => setUser((u) => ({ ...u, username }))}
             />
+        ) : (
+            <Board
+                user={user}
+                theme={theme}
+                onOpenProfile={() => changeView('profile')}
+                onLogout={async () => {
+                    try {
+                        await api.logout();
+                    } catch {
+                        /* ignore */
+                    }
+                    // The account's preference is gone with the account: fall back to
+                    // this device's own setting.
+                    theme.sync('system');
+                    setUser(null);
+                }}
+            />
         );
-    }
+
     return (
-        <Board
-            user={user}
-            theme={theme}
-            onOpenProfile={() => changeView('profile')}
-            onLogout={async () => {
-                try {
-                    await api.logout();
-                } catch {
-                    /* ignore */
-                }
-                // The account's preference is gone with the account: fall back to
-                // this device's own setting.
-                theme.sync('system');
-                setUser(null);
-            }}
-        />
+        <ConfirmContext.Provider value={confirmHost}>
+            {screen}
+            {confirmHost.current && (
+                <ConfirmDialog key={confirmHost.current.id} request={confirmHost.current} onSettle={confirmHost.settle} />
+            )}
+        </ConfirmContext.Provider>
     );
 }
