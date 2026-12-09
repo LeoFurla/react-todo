@@ -47,17 +47,17 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" onClick={onClose}>
             <div
-                className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5"
+                className="w-full max-w-md rounded-xl border border-edge-strong bg-surface p-5"
                 onClick={(e) => e.stopPropagation()}
             >
-                <h3 className="mb-4 font-semibold text-slate-100">Edit todo</h3>
-                <label className="mb-1 block text-xs text-slate-400">Title</label>
+                <h3 className="mb-4 font-semibold text-ink">Edit todo</h3>
+                <label className="mb-1 block text-xs text-ink-muted">Title</label>
                 <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
-                <label className="mb-1 mt-3 block text-xs text-slate-400">Description</label>
+                <label className="mb-1 mt-3 block text-xs text-ink-muted">Description</label>
                 <textarea className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-                <label className="mb-1 mt-3 block text-xs text-slate-400">Status</label>
+                <label className="mb-1 mt-3 block text-xs text-ink-muted">Status</label>
                 <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
                     {STATUSES.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -67,7 +67,7 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
                 </select>
                 <div className="mt-3 flex items-center gap-2">
                     <div className="flex-1">
-                        <label className="mb-1 block text-xs text-slate-400">Due date</label>
+                        <label className="mb-1 block text-xs text-ink-muted">Due date</label>
                         <input type="date" className="input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                     </div>
                     {dueDate && (
@@ -76,7 +76,7 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
                         </button>
                     )}
                 </div>
-                <label className="mb-1 mt-3 block text-xs text-slate-400">Tags</label>
+                <label className="mb-1 mt-3 block text-xs text-ink-muted">Tags</label>
                 {tags.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                         {tags.map((t) => (
@@ -85,7 +85,7 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
                                 type="button"
                                 onClick={() => toggleTag(t.id)}
                                 className={`rounded-full px-2.5 py-1 text-xs ${
-                                    tagIds.includes(t.id) ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                    tagIds.includes(t.id) ? 'bg-accent text-accent-contrast' : 'bg-raised text-ink-soft hover:bg-raised-hover'
                                 }`}
                             >
                                 #{t.name}
@@ -105,14 +105,14 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
                         {creating ? '…' : 'Add'}
                     </button>
                 </form>
-                {tagError && <p className="mt-1 text-xs text-red-400">{tagError}</p>}
-                {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+                {tagError && <p className="mt-1 text-xs text-danger">{tagError}</p>}
+                {error && <p className="mt-3 text-sm text-danger">{error}</p>}
                 <div className="mt-5 flex items-center justify-between">
                     <button
                         onClick={() => {
                             if (confirm('Delete this todo?')) onDelete();
                         }}
-                        className="text-sm text-red-400 hover:text-red-300"
+                        className="text-sm text-danger hover:text-danger-soft"
                     >
                         Delete
                     </button>

@@ -20,14 +20,14 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" onClick={onClose}>
             <div
-                className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-5"
+                className="w-full max-w-sm rounded-xl border border-edge-strong bg-surface p-5"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="mb-3 flex items-center justify-between">
                     <h3 className="font-semibold">Tags</h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white">✕</button>
+                    <button onClick={onClose} className="text-ink-muted hover:text-ink-bright">✕</button>
                 </div>
                 <form onSubmit={submitAdd} className="mb-3 flex gap-2">
                     <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="New tag" />
@@ -35,7 +35,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                         Add
                     </button>
                 </form>
-                {error && <p className="mb-2 text-xs text-red-400">{error}</p>}
+                {error && <p className="mb-2 text-xs text-danger">{error}</p>}
                 <ul className="flex flex-col gap-1">
                     {tags.map((t) => (
                         <li key={t.id} className="flex items-center gap-2">
@@ -59,7 +59,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                         }}
                                     />
                                     <button
-                                        className="text-xs text-emerald-400 hover:text-emerald-300"
+                                        className="text-xs text-success hover:text-success"
                                         onClick={async () => {
                                             try {
                                                 await onRename(t.id, editName);
@@ -75,9 +75,9 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                 </>
                             ) : (
                                 <>
-                                    <span className="flex-1 rounded bg-slate-800 px-2 py-1 text-sm text-slate-200">#{t.name}</span>
+                                    <span className="flex-1 rounded bg-raised px-2 py-1 text-sm text-ink-soft">#{t.name}</span>
                                     <button
-                                        className="text-xs text-slate-400 hover:text-white"
+                                        className="text-xs text-ink-muted hover:text-ink-bright"
                                         onClick={() => {
                                             setEditId(t.id);
                                             setEditName(t.name);
@@ -86,7 +86,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                         rename
                                     </button>
                                     <button
-                                        className="text-xs text-red-400 hover:text-red-300"
+                                        className="text-xs text-danger hover:text-danger-soft"
                                         onClick={async () => {
                                             if (confirm(`Delete tag #${t.name}? It will be removed from all todos.`)) {
                                                 await onDelete(t.id);
@@ -99,7 +99,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                             )}
                         </li>
                     ))}
-                    {tags.length === 0 && <li className="text-xs text-slate-500">No tags yet.</li>}
+                    {tags.length === 0 && <li className="text-xs text-ink-faint">No tags yet.</li>}
                 </ul>
             </div>
         </div>

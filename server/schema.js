@@ -5,6 +5,9 @@ export const users = pgTable('users', {
     username: text('username').notNull().unique(),
     passwordHash: text('password_hash').notNull(),
     avatar: text('avatar'),
+    // 'system' | 'light' | 'dark' — display preference, kept on the account so it
+    // applies on every device the user logs in from.
+    theme: text('theme').notNull().default('system'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

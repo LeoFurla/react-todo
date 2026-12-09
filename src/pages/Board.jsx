@@ -16,7 +16,7 @@ import Column from '../components/board/Column.jsx';
 import CardBody from '../components/board/CardBody.jsx';
 import EditModal from '../components/board/EditModal.jsx';
 
-export default function Board({ user, onLogout, onOpenProfile }) {
+export default function Board({ user, onLogout, onOpenProfile, theme }) {
     const [todoMap, setTodoMap] = useState({});
     const [order, setOrder] = useState({ planned: [], started: [], completed: [] });
     const [tagList, setTagList] = useState([]);
@@ -46,6 +46,14 @@ export default function Board({ user, onLogout, onOpenProfile }) {
 
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
+
+    // Topbar control: a two-state light/dark flip of the theme state App owns
+    // (saved to the account). 'system' is only reachable from the Profile page,
+    // where the dropdown can explain it.
+    const darkTheme = theme.effective === 'dark';
+    const themeTitle = `${darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} (saved to your account${
+        theme.pref === 'system' ? ', replacing System default' : ''
+    })`;
 
     const orderRef = useRef(order);
     orderRef.current = order;
@@ -196,10 +204,10 @@ export default function Board({ user, onLogout, onOpenProfile }) {
 
     const dragTodo = dragId != null ? todoMap[dragId] : null;
 
-    if (loading) return <p className="p-6 text-slate-400">Loading board…</p>;
+    if (loading) return <p className="p-6 text-ink-muted">Loading board…</p>;
 
     return (
-        <div className="min-h-screen bg-slate-950 p-4 text-slate-100 md:p-6">
+        <div className="min-h-screen bg-canvas p-4 text-ink md:p-6">
             <header className="mb-4 flex flex-wrap items-center gap-3">
                 <h1 className="text-lg font-bold">TODO</h1>
                 <input
@@ -215,7 +223,7 @@ export default function Board({ user, onLogout, onOpenProfile }) {
                                 key={t.id}
                                 onClick={() => toggleSelectedTag(t.id)}
                                 className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
-                                    selectedTags.includes(t.id) ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                    selectedTags.includes(t.id) ? 'bg-accent text-accent-contrast' : 'bg-raised text-ink-soft hover:bg-raised-hover'
                                 }`}
                             >
                                 #{t.name}
@@ -224,6 +232,31 @@ export default function Board({ user, onLogout, onOpenProfile }) {
                     </div>
                 )}
                 <div className="order-2 ml-auto flex items-center gap-2 sm:order-none">
+                    <button
+                        onClick={() => theme.flip().catch((e) => setError(e.message))}
+                        aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'}
+                        title={themeTitle}
+                        className="btn-icon"
+                    >
+                        {/* Icon shows the theme you are switching TO */}
+                        {darkTheme ? (
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="M4.93 4.93l1.41 1.41" />
+                                <path d="M17.66 17.66l1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="M4.93 19.07l1.41-1.41" />
+                                <path d="M17.66 6.34l1.41-1.41" />
+                            </svg>
+                        ) : (
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </svg>
+                        )}
+                    </button>
                     <button onClick={onOpenProfile} aria-label="Profile" title="Profile" className="shrink-0 transition-opacity hover:opacity-80">
                         <Avatar user={user} className="h-9 w-9 text-sm" />
                     </button>
@@ -231,7 +264,7 @@ export default function Board({ user, onLogout, onOpenProfile }) {
                         onClick={onLogout}
                         aria-label="Log out"
                         title="Log out"
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+                        className="btn-icon"
                     >
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -243,9 +276,9 @@ export default function Board({ user, onLogout, onOpenProfile }) {
             </header>
 
             {error && (
-                <div className="mb-3 flex items-center justify-between rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+                <div className="mb-3 flex items-center justify-between rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
                     <span>{error}</span>
-                    <button onClick={() => setError('')} className="hover:text-red-100">✕</button>
+                    <button onClick={() => setError('')} className="hover:text-danger-soft">✕</button>
                 </div>
             )}
 

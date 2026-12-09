@@ -37,5 +37,10 @@ CREATE TABLE IF NOT EXISTS todo_tags (
 
 ALTER TABLE todos ADD COLUMN IF NOT EXISTS due_date DATE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;
+-- Theme preference ('system' | 'light' | 'dark'). Existing rows get the default.
+-- Keep this statement free of semicolons (even inside a comment) - applySchema splits
+-- the file on them. The CHECK below only lands when this statement creates the column,
+-- so if a theme column ever pre-exists without it, add the constraint separately.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark'));
 CREATE INDEX IF NOT EXISTS idx_todos_user ON todos(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

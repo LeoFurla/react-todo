@@ -29,14 +29,14 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
     const { setNodeRef, isOver } = useDroppable({ id: folded ? `folded-${status.id}` : status.id });
 
     return (
-        <section className="flex w-full flex-col rounded-xl border border-slate-800 bg-slate-900/60 md:w-80 md:shrink-0">
+        <section className="flex w-full flex-col rounded-xl border border-edge bg-column md:w-80 md:shrink-0">
             <header
                 ref={folded ? setNodeRef : undefined}
-                className={`flex items-center justify-between rounded-t-xl px-4 py-3 transition-colors ${folded ? 'rounded-b-xl' : ''} ${folded && isOver ? 'bg-slate-800/50' : ''}`}
+                className={`flex items-center justify-between rounded-t-xl px-4 py-3 transition-colors ${folded ? 'rounded-b-xl' : ''} ${folded && isOver ? 'bg-drop' : ''}`}
             >
                 <h2 className="font-semibold">{status.label}</h2>
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-ink-muted">
             {shown.length}
             {shown.length !== ids.length ? ` / ${ids.length}` : ''}
         </span>
@@ -45,7 +45,7 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
                         onClick={onToggleCollapsed}
                         aria-label={collapsed ? `Expand ${status.label} column` : `Collapse ${status.label} column`}
                         title={collapsed ? 'Expand column' : 'Collapse column'}
-                        className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
+                        className="rounded p-1 text-ink-muted transition-colors hover:bg-raised hover:text-ink"
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -66,7 +66,7 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
             <>
             <div
                 ref={setNodeRef}
-                className={`flex min-h-32 flex-1 flex-col gap-2 rounded-b-xl p-2 transition-colors ${isOver ? 'bg-slate-800/50' : ''}`}
+                className={`flex min-h-32 flex-1 flex-col gap-2 rounded-b-xl p-2 transition-colors ${isOver ? 'bg-drop' : ''}`}
             >
                 <SortableContext items={shown} strategy={verticalListSortingStrategy}>
                     {shown.map((id) => (
@@ -82,7 +82,7 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
                         />
                     ))}
                 </SortableContext>
-                {ids.length === 0 && <p className="m-auto text-xs text-slate-600">Drop cards here</p>}
+                {ids.length === 0 && <p className="m-auto text-xs text-ink-faint">Drop cards here</p>}
             </div>
             <AddBar onAdd={onAdd} />
             </>

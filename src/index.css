@@ -1,14 +1,129 @@
 @import "tailwindcss";
 
+/*
+ * Theme system (see ideas/react-todo/FEATURES/dark-light-theme.md).
+ *
+ * Tailwind v4 has no `darkMode: 'class'` config option and this project has no
+ * config file at all, so the dark variant is declared here. Without this line
+ * `dark:` follows prefers-color-scheme and a `.dark` class on <html> would be
+ * ignored — i.e. a manual toggle would do nothing. `:where()` keeps the variant
+ * from raising specificity.
+ *
+ * Colours are semantic tokens, not palette utilities: the light values are the
+ * theme defaults, `.dark` overrides the same variables. Plain `@theme` is
+ * required (NOT `@theme inline` — `inline` bakes the value into the generated
+ * utility, which would make the .dark overrides below inert).
+ *
+ * Every token is referenced by the utilities as var(--color-...), so a theme
+ * switch is a CSS-variable swap; components never hardcode a palette colour.
+ *
+ * Translucent surfaces carry their alpha IN the token value (one value per
+ * theme). An opacity modifier on a token (bg-surface/60) is compiled into a
+ * static hex with the alpha baked in, which the .dark override could not reach.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `static` forces every token below into :root even when no utility that uses
+   it exists yet — Tailwind otherwise emits only the theme variables it actually
+   generated a utility for, so a token referenced from a component class could
+   end up with a .dark value and no light value. */
+@theme static {
+    /* surfaces (light) */
+    --color-canvas: #f1f5f9; /* slate-100  */
+    --color-surface: #ffffff; /* white      */
+    --color-raised: #e2e8f0; /* slate-200  */
+    --color-raised-hover: #cbd5e1; /* slate-300  */
+    --color-edge: #e2e8f0; /* slate-200  */
+    --color-edge-strong: #cbd5e1; /* slate-300  */
+    --color-edge-bright: #94a3b8; /* slate-400  */
+    --color-column: #ffffff; /* column body (light: solid)       */
+    --color-drop: #e2e8f0; /* drag-over highlight (light: solid)   */
+    --color-scrim: #0f172a66; /* modal scrim (slate-900 @ 40 %)     */
+
+    /* ink (light) */
+    --color-ink: #0f172a; /* slate-900  */
+    --color-ink-soft: #334155; /* slate-700  */
+    --color-ink-muted: #475569; /* slate-600  */
+    --color-ink-faint: #64748b; /* slate-500  */
+    --color-ink-bright: #020617; /* slate-950  */
+
+    /* accent (sky) */
+    --color-accent: #0284c7; /* sky-600 */
+    --color-accent-hover: #0369a1; /* sky-700 */
+    --color-accent-strong: #0284c7; /* sky-600 */
+    --color-accent-contrast: #ffffff;
+
+    /* status (light: dark enough for AA on a light canvas) */
+    --color-danger: #b91c1c; /* red-700   */
+    --color-danger-soft: #b91c1c; /* red-700   */
+    --color-danger-bg: #fef2f2; /* red-50    */
+    --color-danger-border: #fecaca; /* red-200   */
+    --color-warning: #b45309; /* amber-700 */
+    --color-success: #047857; /* emerald-700 */
+}
+
+/* Dark overrides — same token names, today's palette. */
+.dark {
+    --color-canvas: #020617; /* slate-950 */
+    --color-surface: #0f172a; /* slate-900 */
+    --color-raised: #1e293b; /* slate-800 */
+    --color-raised-hover: #334155; /* slate-700 */
+    --color-edge: #1e293b; /* slate-800 */
+    --color-edge-strong: #334155; /* slate-700 */
+    --color-edge-bright: #64748b; /* slate-500 */
+    --color-column: #0f172a99; /* slate-900 @ 60 % — today's look */
+    --color-drop: #1e293b80; /* slate-800 @ 50 % — today's look */
+    --color-scrim: #00000099; /* black @ 60 % */
+
+    --color-ink: #f1f5f9; /* slate-100 */
+    --color-ink-soft: #e2e8f0; /* slate-200 */
+    --color-ink-muted: #94a3b8; /* slate-400 */
+    --color-ink-faint: #475569; /* slate-600 — same as muted in light: the
+       dimmed tiers (completed card titles, empty-state text) would otherwise
+       land around 3.6:1 on a raised surface, under AA */
+    --color-ink-bright: #ffffff;
+
+    --color-accent: #0284c7; /* sky-600 */
+    --color-accent-hover: #0ea5e9; /* sky-500 */
+    --color-accent-strong: #0ea5e9; /* sky-500 */
+    --color-accent-contrast: #ffffff;
+
+    --color-danger: #f87171; /* red-400  */
+    --color-danger-soft: #fca5a5; /* red-300  */
+    --color-danger-bg: #450a0a80; /* red-950 @ 50 % */
+    --color-danger-border: #7f1d1d; /* red-900  */
+    --color-warning: #fbbf24; /* amber-400  */
+    --color-success: #34d399; /* emerald-400 */
+}
+
+/*
+ * Native controls (the EditModal date input), scrollbars and form fields
+ * follow the active theme instead of being painted by the browser's own
+ * dark/light rules. Narrowed per theme rather than "light dark" so a light
+ * page is not auto-darkened by the browser.
+ */
+:root {
+    color-scheme: light;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
 @layer components {
     .input {
-        @apply w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-500;
+        @apply w-full rounded-lg border border-edge-strong bg-raised px-3 py-2 text-sm text-ink outline-none focus:border-accent-strong;
     }
     .btn-primary {
-        @apply rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50;
+        @apply rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50;
     }
     .btn-secondary {
-        @apply rounded-lg bg-slate-800 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700;
+        @apply rounded-lg bg-raised px-4 py-2 text-sm text-ink-soft hover:bg-raised-hover;
+    }
+
+    /* Icon-button style shared by the board topbar controls (logout, theme). */
+    .btn-icon {
+        @apply grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink-bright;
     }
 
     /* DragOverlay entrance: fade + scale into the tilted resting state */
