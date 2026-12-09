@@ -4,6 +4,23 @@ All notable changes to react-todo are documented here.
 
 > Releases before 2.0.0 are not documented individually - the git history was squashed into an initial commit.
 
+## [3.3.0] - 2026-12-09
+
+### Added
+- **In-app confirmation dialogs** replace the three native `confirm()` prompts (card ⋮ menu, edit modal, tag manager). A single native `<dialog>` + `showModal()` lives in `App.jsx`; components ask it through a context: `if (await askConfirm({ title, message, confirmLabel, cancelLabel, restoreFocus })) …` (`src/lib/confirm.js`, `src/components/ConfirmDialog.jsx`). Modal presentation gives it the parts a hand-rolled overlay gets wrong for free — top layer (above the card menu's `z-50`), an inert page behind it, Escape, focus management — with no dependency and no focus trap.
+- Keyboard rules for a destructive prompt: **Cancel is focused, Enter is Cancel** (Cancel is the `<form method="dialog">` submit button, Delete is `type="button"`, so it can only be clicked). Escape, Cancel or a click outside the card all mean no, the **focus goes back to the button you pressed**, and both buttons lock while the action runs. A promise queue means a second ask is answered instead of hanging.
+- `role="alert"` on the board and profile error banners — announced by screen readers, and a stable `[role="alert"]` selector for the uitest tasks.
+- Escape now also closes the edit modal and the tag manager (parity with the new dialog). The guard `document.querySelector('dialog[open]')` keeps the prompt's own Escape from also closing the modal behind it.
+- uitest task `driver/tasks/react-todo/confirm-dialog.js`: all three call sites × Cancel / Escape / Enter / backdrop click / Confirm, focus return, the failure banner, both themes and phone width, plus `page.on('dialog')` as a gate so a native prompt can never come back.
+- `.btn-danger`, and two tokens it needs: `--color-danger-hover` and `--color-danger-contrast`. The danger *fill* is a light red in dark mode, where white text reaches only 2.8:1, so the label flips to the dark ink there (7.3:1 on `red-400`, 10.6:1 on its hover; 6.5:1 / 8.3:1 in light).
+
+### Changed
+- A failed delete is now visible: the card-menu path reports in the board banner, the edit modal and the tag manager show their own inline error. Before, a rejected `DELETE /api/todos/:id` was an unhandled promise rejection — the delete silently did nothing.
+- `dialog.confirm-dialog[open]` is unstyled by the theme's own tokens (the UA's background, border, padding, `margin: auto` and viewport-based max sizes are reset) and fills the viewport, because `::backdrop` is painted but is *not* an event target: only a full-size dialog makes "clicked outside the card" detectable. Its scrim is the same `--color-scrim` the hand-rolled overlays use, so it follows light/dark for free.
+- The card menu closes before its delete prompt opens — a menu open behind a modal is undefined state, and the card may be gone when the answer comes back.
+
+No new dependencies, no API or schema change, no data migration. Regression gate: `grep -rnE "\b(alert|confirm|prompt)\(" src/` returns nothing.
+
 ## [3.2.0] - 2026-12-09
 
 ### Added

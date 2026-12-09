@@ -20,6 +20,7 @@ A self-hosted, multi-user todo board with drag & drop, tags, due dates and per-u
 - **Accounts** — register / login / logout, bcrypt-hashed passwords, server-side session tokens (stored as SHA-256 hashes) with expiry and cleanup
 - **Profile** — rename, password change, avatar upload (JPEG/PNG/WebP/GIF, magic-byte verified)
 - **Theme** — light / dark, saved on the account (System default / Light / Dark): a sun/moon button in the board topbar flips it, the profile page's **Appearance** dropdown also offers *System default* (follow the device). Applied before first paint from a mirror cookie, so there is no wrong-theme flash
+- **Confirmations** — deleting a todo or a tag asks in a themed in-app dialog (native `<dialog>`), not a browser prompt: Cancel is focused, Enter / Escape / clicking outside all cancel, focus returns to the button you pressed
 - **Multi-user** — every todo, tag and session is scoped to its user
 - **Schema** — idempotent `server/schema.sql` applied on every boot (extend it to evolve the schema); Drizzle `schema.js` mirrors it for typed queries
 - Mobile-responsive (used from a phone over Tailscale)
@@ -98,4 +99,5 @@ Limits: title ≤ 200 chars, description ≤ 10 000 chars, username 2–30 chars
   ```
 - API tests: point `DATABASE_URL` at a scratch Postgres, then `npm test`.
 - Colours are semantic tokens in `src/index.css` (`bg-canvas`, `bg-surface`, `text-ink-muted`, …) with light values in `@theme static` and dark overrides under `.dark` — components never hardcode a palette colour. Translucent surfaces carry their alpha inside the token value, because an opacity modifier on a token (`bg-surface/60`) compiles to a static hex the `.dark` override cannot reach.
+- The delete prompt is a native `<dialog>` (`src/components/ConfirmDialog.jsx`) styled in `src/index.css` as `dialog.confirm-dialog[open]`, **unlayered** so it outranks the UA sheet. Two gotchas: `display` is set on `[open]` only (an author `display` on the element outranks the UA rule that hides closed dialogs), and it fills the viewport because `::backdrop` is painted but is *not* an event target — a backdrop click is only observable as a click on the dialog itself.
 - The theme lives in `users.theme` plus a `react-todo.theme` cookie (not httpOnly on purpose — `public/theme.js` reads it before the first paint). Logging out clears the cookie so the next account on that browser does not inherit it.
