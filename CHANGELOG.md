@@ -4,6 +4,23 @@ All notable changes to react-todo are documented here.
 
 > Releases before 2.0.0 are not documented individually - the git history was squashed into an initial commit.
 
+## [3.2.0] - 2026-12-09
+
+### Added
+- Light / dark theme, saved **on the account** so it follows the user to every device. A sun/moon button in the board topbar flips light ↔ dark; the profile page's new **Appearance** card offers a dropdown (**System default / Light / Dark**) with copy explaining what each option does and that *System* follows each device's own setting.
+- `users.theme` column (`system` / `light` / `dark`, default `system` — existing accounts keep the default) and `PATCH /api/profile/theme`; `theme` is now returned by `/api/me` and `/api/profile`.
+- `public/theme.js` — a pre-paint bootstrap loaded from `index.html`. The theme is mirrored into a `react-todo.theme` cookie (set at login/register and on every change, cleared at logout) so the theme is known before any JavaScript runs: no wrong-theme flash, no server-side HTML templating. The `react-todo.theme` prefix avoids the cookie-name collision that a bare name has across apps on this host.
+- Semantic colour tokens in `src/index.css` (Tailwind v4 `@theme static` + `@custom-variant dark`): `canvas`, `surface`, `column`, `raised`, `edge*`, `ink*`, `accent*`, `danger*`, `warning`, `success`, `scrim`, `drop`. Every component now colours itself through a role, so a theme is a CSS-variable swap instead of ~130 hardcoded palette utilities.
+- API test for the theme endpoint (`test/theme.test.js`): allowed values only, value really stored on the account, cookie mirror set/cleared, session required.
+
+### Changed
+- Board topbar gained the theme button (left of the avatar); the logout button now shares the new `.btn-icon` style.
+- `.input`, `.btn-primary` and `.btn-secondary` are built from the tokens. Translucent surfaces (`column`, `drop`, `scrim`, `danger-bg`) carry their alpha inside the token value — Tailwind compiles an opacity *modifier* on a token (`bg-surface/60`) into a static hex that a `.dark` override cannot reach.
+- Light mode uses its own ramp instead of inverted dark values (body `slate-900`, muted `slate-600`, danger `red-700`, warning `amber-700`, success `emerald-700`) so text stays above WCAG AA on light surfaces.
+- `npm test` runs test files serially (`--test-concurrency=1`): two test files applying the schema to one scratch database raced each other (`pg_type_typname_nsp_index`).
+
+No breaking change; no data migration (the new column applies itself on boot).
+
 ## [3.1.1] - 2026-11-27
 
 ### Changed

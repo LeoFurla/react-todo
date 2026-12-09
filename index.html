@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Declared before any stylesheet so native controls (scrollbars, the
+         due-date picker) do not flip while the page loads. The active value is
+         narrowed per theme in src/index.css. -->
+    <meta name="color-scheme" content="light dark" />
     <title>TODO</title>
+    <!-- Theme bootstrap: classic script (not a module) on purpose — it must run
+         before the first paint. public/theme.js -> dist/theme.js. -->
+    <script src="/theme.js"></script>
 </head>
 <body>
 <div id="root"></div>

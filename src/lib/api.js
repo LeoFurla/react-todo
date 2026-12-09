@@ -31,6 +31,7 @@ export const api = {
     logout: () => request('/api/logout', { method: 'POST' }),
     profile: () => request('/api/profile'),
     changeUsername: (username) => request('/api/profile/username', { method: 'PATCH', body: { username } }),
+    setTheme: (theme) => request('/api/profile/theme', { method: 'PATCH', body: { theme } }),
     changePassword: (current, next) => request('/api/profile/password', { method: 'POST', body: { current, next } }),
     uploadAvatar: (file) => {
         const fd = new FormData();

@@ -8,13 +8,13 @@ const USERNAME_RE = /^[A-Za-z0-9._]{2,30}$/;
 function Field({ label, children }) {
     return (
         <>
-            <label className="mb-1 block text-xs text-slate-400">{label}</label>
+            <label className="mb-1 block text-xs text-ink-muted">{label}</label>
             {children}
         </>
     );
 }
 
-export default function ProfilePage({ user, onBack, onUserChanged }) {
+export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
     const [error, setError] = useState('');
 
     // avatar
@@ -26,6 +26,9 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
     // tags
     const [tags, setTags] = useState([]);
     const [showTagManager, setShowTagManager] = useState(false);
+
+    // theme (state is App's, shared with the board)
+    const [themeMsg, setThemeMsg] = useState('');
 
     // username
     const [username, setUsername] = useState('');
@@ -91,6 +94,16 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
         }
     }
 
+    async function onThemeChange(e) {
+        const next = e.target.value;
+        setThemeMsg('');
+        try {
+            await theme.choose(next); // flips at once, reverts if the save fails
+        } catch (err) {
+            setThemeMsg(err.message);
+        }
+    }
+
     async function submitPassword(e) {
         e.preventDefault();
         if (newPw.length < 8) {
@@ -112,28 +125,48 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 p-4 text-slate-100 md:p-6">
+        <div className="min-h-screen bg-canvas p-4 text-ink md:p-6">
             <header className="mb-4 flex items-center gap-3">
-                <button onClick={onBack} className="text-slate-300 hover:text-white">
+                <button onClick={onBack} className="text-ink-soft hover:text-ink-bright">
                     ← Board
                 </button>
                 <h1 className="text-lg font-bold">Profile</h1>
             </header>
 
             {error && (
-                <div className="mb-3 rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+                <div className="mb-3 rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-soft">
                     {error}
                 </div>
             )}
 
             <div className="flex max-w-xl flex-col gap-4">
+                {/* theme */}
+                <div className="rounded-xl border border-edge bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-ink-soft">Appearance</h2>
+                    <label className="mb-1 block text-xs text-ink-muted" htmlFor="theme-select">
+                        Theme
+                    </label>
+                    <select id="theme-select" className="input" value={theme.pref} onChange={onThemeChange}>
+                        <option value="system">System default</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                    <p className="mt-2 text-xs text-ink-muted">
+                        How TODO looks on your devices. <span className="text-ink-soft">System default</span> follows each device’s own light/dark
+                        setting and changes with it. <span className="text-ink-soft">Light</span> or <span className="text-ink-soft">Dark</span> stays
+                        fixed everywhere you log in. Your choice is saved to your account, so it applies on every device — a browser that blocks
+                        cookies falls back to its own setting until you log in again.
+                    </p>
+                    {themeMsg && <p className="mt-2 text-xs text-danger">{themeMsg}</p>}
+                </div>
+
                 {/* tags */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <h2 className="mb-3 text-sm font-semibold text-slate-200">Tags</h2>
+                <div className="rounded-xl border border-edge bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-ink-soft">Tags</h2>
                     {tags.length === 0 ? (
-                        <p className="mb-3 text-sm text-slate-500">No tags yet.</p>
+                        <p className="mb-3 text-sm text-ink-faint">No tags yet.</p>
                     ) : (
-                        <p className="mb-3 text-sm text-slate-300">{tags.map((t) => `#${t.name}`).join('  ')}</p>
+                        <p className="mb-3 text-sm text-ink-soft">{tags.map((t) => `#${t.name}`).join('  ')}</p>
                     )}
                     <button className="btn-primary" onClick={() => setShowTagManager(true)}>
                         Manage
@@ -141,13 +174,13 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
                 </div>
 
                 {/* avatar */}
-                <form onSubmit={submitAvatar} className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <h2 className="mb-3 text-sm font-semibold text-slate-200">Profile picture</h2>
+                <form onSubmit={submitAvatar} className="rounded-xl border border-edge bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-ink-soft">Profile picture</h2>
                     <div className="flex items-center gap-4">
                         <Avatar user={{ username: username || user.username, avatar }} />
                         <div>
-                            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block text-xs text-slate-400" />
-                            {avatarMsg && <p className="mt-2 text-xs text-slate-400">{avatarMsg}</p>}
+                            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block text-xs text-ink-muted" />
+                            {avatarMsg && <p className="mt-2 text-xs text-ink-muted">{avatarMsg}</p>}
                         </div>
                     </div>
                     <button className="btn-primary mt-3" disabled={avatarBusy}>
@@ -156,8 +189,8 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
                 </form>
 
                 {/* username */}
-                <form onSubmit={submitUsername} className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <h2 className="mb-3 text-sm font-semibold text-slate-200">Username</h2>
+                <form onSubmit={submitUsername} className="rounded-xl border border-edge bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-ink-soft">Username</h2>
                     <div className="flex gap-2">
                         <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} />
                         <button className="btn-primary" disabled={usernameBusy}>
@@ -167,15 +200,15 @@ export default function ProfilePage({ user, onBack, onUserChanged }) {
                 </form>
 
                 {/* password */}
-                <form onSubmit={submitPassword} className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <h2 className="mb-3 text-sm font-semibold text-slate-200">Change password</h2>
+                <form onSubmit={submitPassword} className="rounded-xl border border-edge bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-ink-soft">Change password</h2>
                     <Field label="Current password">
                         <input className="input" type="password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} />
                     </Field>
                     <Field label="New password (min 8 characters)">
                         <input className="input mt-3" type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} />
                     </Field>
-                    {pwMsg && <p className={`mt-2 text-xs ${pwMsg === 'Password updated' ? 'text-emerald-400' : 'text-red-400'}`}>{pwMsg}</p>}
+                    {pwMsg && <p className={`mt-2 text-xs ${pwMsg === 'Password updated' ? 'text-success' : 'text-danger'}`}>{pwMsg}</p>}
                     <button className="btn-primary mt-3" disabled={pwBusy}>
                         {pwBusy ? '…' : 'Update password'}
                     </button>

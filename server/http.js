@@ -21,6 +21,36 @@ export function httpError(status, message) {
     return e;
 }
 
+// Theme is a display preference stored on the account, so it follows the user to
+// every device. The mirror cookie below exists only so the pre-paint bootstrap
+// (public/theme.js) can know the theme before any JavaScript runs — Postgres is
+// the real record. The cookie is deliberately NOT httpOnly (the bootstrap reads
+// it) and carries no privilege whatsoever.
+export const THEMES = ['system', 'light', 'dark'];
+export const THEME_COOKIE = 'react-todo.theme';
+
+export function validateTheme(t) {
+    if (!THEMES.includes(t)) throw httpError(400, `theme must be one of: ${THEMES.join(', ')}`);
+    return t;
+}
+
+export function setThemeCookie(reply, theme) {
+    // 'system' is stored too: it tells the bootstrap to follow this device's
+    // prefers-color-scheme instead of guessing from a missing cookie.
+    reply.setCookie(THEME_COOKIE, validateTheme(theme), {
+        path: '/',
+        sameSite: 'lax',
+        httpOnly: false,
+        maxAge: 400 * 24 * 60 * 60,
+    });
+}
+
+// Logout must clear it, or the next account on this browser inherits the
+// previous one's theme.
+export function clearThemeCookie(reply) {
+    reply.clearCookie(THEME_COOKIE, { path: '/', httpOnly: false });
+}
+
 // Sessions are stored as SHA-256 hashes: reading the database must not be
 // enough to take over a live session. The raw token only lives in the cookie.
 export const hashToken = (t) => createHash('sha256').update(t).digest('hex');
@@ -47,7 +77,7 @@ export async function currentUser(request) {
     if (!rows.length) return null;
     const userRows = await db.select().from(users).where(eq(users.id, rows[0].userId)).execute();
     if (!userRows.length) return null;
-    return { id: userRows[0].id, username: userRows[0].username, avatar: userRows[0].avatar || null };
+    return { id: userRows[0].id, username: userRows[0].username, avatar: userRows[0].avatar || null, theme: userRows[0].theme || 'system' };
 }
 
 export async function authed(request, reply) {

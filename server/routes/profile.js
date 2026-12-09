@@ -5,7 +5,7 @@ import { eq, ne, and } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { db } from '../db.js';
 import { users, sessions } from '../schema.js';
-import { httpError, authed, USERNAME_RE, validatePassword, hashToken } from '../http.js';
+import { httpError, authed, validateTheme, setThemeCookie, USERNAME_RE, validatePassword, hashToken } from '../http.js';
 
 const AVATARS_DIR = process.env.AVATARS_DIR || path.join(process.cwd(), 'data', 'avatars');
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -46,7 +46,18 @@ export async function profileRoutes(app) {
         const user = await authed(request, reply);
         if (!user) return;
         const row = await fetchUser(user.id);
-        return { username: row.username, avatar: row.avatar || null };
+        return { username: row.username, avatar: row.avatar || null, theme: row.theme || 'system' };
+    });
+
+    app.patch('/api/profile/theme', async (request, reply) => {
+        const user = await authed(request, reply);
+        if (!user) return;
+        const { theme } = request.body ?? {};
+        const clean = validateTheme(theme);
+        await db.update(users).set({ theme: clean }).where(eq(users.id, user.id)).execute();
+        // Keep the pre-paint mirror in step with the stored value immediately.
+        setThemeCookie(reply, clean);
+        return { theme: clean };
     });
 
     app.patch('/api/profile/username', async (request, reply) => {

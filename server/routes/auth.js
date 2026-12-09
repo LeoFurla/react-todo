@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { db } from '../db.js';
 import { users, sessions } from '../schema.js';
-import { httpError, issueSession, currentUser, setSessionCookie, USERNAME_RE, validatePassword, hashToken } from '../http.js';
+import { httpError, issueSession, currentUser, setSessionCookie, setThemeCookie, clearThemeCookie, USERNAME_RE, validatePassword, hashToken } from '../http.js';
 
 // Thrown-away hash used to equalize login timing for unknown users
 const DUMMY_HASH = await bcrypt.hash('timing-equalizer', 10);
@@ -31,7 +31,8 @@ export async function authRoutes(app) {
             .returning()
             .execute();
         setSessionCookie(reply, await issueSession(row.id));
-        return { id: row.id, username: row.username, avatar: row.avatar || null };
+        setThemeCookie(reply, row.theme || 'system');
+        return { id: row.id, username: row.username, avatar: row.avatar || null, theme: row.theme || 'system' };
     });
 
     app.post('/api/login', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
@@ -49,7 +50,10 @@ export async function authRoutes(app) {
         if (!rows.length || !ok)
             throw httpError(401, 'wrong username or password');
         setSessionCookie(reply, await issueSession(rows[0].id));
-        return { id: rows[0].id, username: rows[0].username, avatar: rows[0].avatar || null };
+        // Mirror the account's saved theme into a cookie so a later page load
+        // already knows it before any JavaScript runs.
+        setThemeCookie(reply, rows[0].theme || 'system');
+        return { id: rows[0].id, username: rows[0].username, avatar: rows[0].avatar || null, theme: rows[0].theme || 'system' };
     });
 
     app.post('/api/logout', async (request, reply) => {
@@ -58,6 +62,9 @@ export async function authRoutes(app) {
             await db.delete(sessions).where(eq(sessions.token, hashToken(token))).execute();
             reply.clearCookie('sid', { path: '/' });
         }
+        // Not tied to the session: always drop the theme cookie, otherwise the
+        // next account on this browser inherits the previous one's theme.
+        clearThemeCookie(reply);
         return { ok: true };
     });
 

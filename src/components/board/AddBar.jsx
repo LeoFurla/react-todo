@@ -7,7 +7,7 @@ export default function AddBar({ onAdd }) {
         return (
             <button
                 onClick={() => setOpen(true)}
-                className="m-2 rounded-lg px-3 py-2 text-left text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                className="m-2 rounded-lg px-3 py-2 text-left text-sm text-ink-muted hover:bg-raised hover:text-ink-soft"
             >
                 + Add todo
             </button>

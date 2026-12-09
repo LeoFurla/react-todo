@@ -3,6 +3,7 @@ import { api } from './lib/api.js';
 import AuthPage from './pages/AuthPage.jsx';
 import Board from './pages/Board.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import { useTheme } from './lib/theme.js';
 
 export default function App() {
     const [user, setUser] = useState(null);
@@ -40,6 +41,13 @@ export default function App() {
         return () => window.removeEventListener('auth:expired', onExpired);
     }, []);
 
+    // One theme state for the whole session, shared by the board and the profile
+    // page. A copy per screen would each apply the value they mounted with.
+    const theme = useTheme(user ? user.theme : null);
+    useEffect(() => {
+        if (user) theme.sync(user.theme); // login or /api/me refresh: server wins
+    }, [user]);
+
     // Picking up username/avatar changes made on the profile page
     const prevView = useRef(view);
     useEffect(() => {
@@ -48,13 +56,14 @@ export default function App() {
     }, [view]);
 
     if (loading) {
-        return <div className="grid min-h-screen place-items-center bg-slate-950 text-slate-400">Loading…</div>;
+        return <div className="grid min-h-screen place-items-center bg-canvas text-ink-muted">Loading…</div>;
     }
     if (!user) return <AuthPage onAuth={setUser} />;
     if (view === 'profile') {
         return (
             <ProfilePage
                 user={user}
+                theme={theme}
                 onBack={() => changeView('board')}
                 onUserChanged={(username) => setUser((u) => ({ ...u, username }))}
             />
@@ -63,6 +72,7 @@ export default function App() {
     return (
         <Board
             user={user}
+            theme={theme}
             onOpenProfile={() => changeView('profile')}
             onLogout={async () => {
                 try {
@@ -70,6 +80,9 @@ export default function App() {
                 } catch {
                     /* ignore */
                 }
+                // The account's preference is gone with the account: fall back to
+                // this device's own setting.
+                theme.sync('system');
                 setUser(null);
             }}
         />

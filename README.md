@@ -19,6 +19,7 @@ A self-hosted, multi-user todo board with drag & drop, tags, due dates and per-u
 - **Tags** — per-user tag manager; assign multiple tags per todo
 - **Accounts** — register / login / logout, bcrypt-hashed passwords, server-side session tokens (stored as SHA-256 hashes) with expiry and cleanup
 - **Profile** — rename, password change, avatar upload (JPEG/PNG/WebP/GIF, magic-byte verified)
+- **Theme** — light / dark, saved on the account (System default / Light / Dark): a sun/moon button in the board topbar flips it, the profile page's **Appearance** dropdown also offers *System default* (follow the device). Applied before first paint from a mirror cookie, so there is no wrong-theme flash
 - **Multi-user** — every todo, tag and session is scoped to its user
 - **Schema** — idempotent `server/schema.sql` applied on every boot (extend it to evolve the schema); Drizzle `schema.js` mirrors it for typed queries
 - Mobile-responsive (used from a phone over Tailscale)
@@ -27,6 +28,7 @@ A self-hosted, multi-user todo board with drag & drop, tags, due dates and per-u
 
 ```
 src/            React frontend (pages/, components/board/, lib/)
+public/         Static files copied verbatim into dist/ (theme.js — pre-paint theme bootstrap)
 server/         Fastify backend (routes/auth|todos|tags|profile, db.js, schema.js, schema.sql)
 test/           API tests (node --test, run against a scratch database)
 scripts/        backup.sh — nightly pg_dump (installed in cron)
@@ -67,7 +69,7 @@ node server/index.js                 # API on :8092 (needs DATABASE_URL)
 | POST | `/api/register` | create account `{username, password}` — only while `ALLOW_REGISTRATION=true`, or for the very first account |
 | POST | `/api/login` | login, sets session cookie (rate-limited) |
 | POST | `/api/logout` | invalidate session |
-| GET | `/api/me` | current user |
+| GET | `/api/me` | current user `{id, username, avatar, theme}` |
 | GET | `/api/board` | todos + tags for the current user |
 | POST | `/api/todos` | create `{title, description, status, tagIds, dueDate}` |
 | PATCH | `/api/todos/:id` | update (same fields) |
@@ -77,8 +79,9 @@ node server/index.js                 # API on :8092 (needs DATABASE_URL)
 | POST | `/api/tags` | create tag `{name}` |
 | PATCH | `/api/tags/:id` | rename tag `{name}` |
 | DELETE | `/api/tags/:id` | delete tag |
-| GET | `/api/profile` | current username + avatar |
+| GET | `/api/profile` | current username, avatar and theme |
 | PATCH | `/api/profile/username` | change username `{username}` |
+| PATCH | `/api/profile/theme` | set theme `{theme}` — `system` / `light` / `dark`, also refreshes the mirror cookie |
 | POST | `/api/profile/password` | change password `{current, next}` |
 | POST | `/api/profile/avatar` | upload avatar (multipart field `file`) |
 | GET | `/avatars/:file` | serve an avatar image (login required) |
@@ -94,3 +97,5 @@ Limits: title ≤ 200 chars, description ≤ 10 000 chars, username 2–30 chars
   docker run --rm -v react-todo_avatars:/av alpine chown -R 1000:1000 /av
   ```
 - API tests: point `DATABASE_URL` at a scratch Postgres, then `npm test`.
+- Colours are semantic tokens in `src/index.css` (`bg-canvas`, `bg-surface`, `text-ink-muted`, …) with light values in `@theme static` and dark overrides under `.dark` — components never hardcode a palette colour. Translucent surfaces carry their alpha inside the token value, because an opacity modifier on a token (`bg-surface/60`) compiles to a static hex the `.dark` override cannot reach.
+- The theme lives in `users.theme` plus a `react-todo.theme` cookie (not httpOnly on purpose — `public/theme.js` reads it before the first paint). Logging out clears the cookie so the next account on that browser does not inherit it.

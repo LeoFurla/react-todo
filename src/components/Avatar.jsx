@@ -7,7 +7,7 @@ export default function Avatar({ user, className = 'h-16 w-16 text-xl' }) {
         return <img src={src} alt={`avatar of ${user.username}`} className={`rounded-full object-cover ${className}`} />;
     }
     return (
-        <div className={`grid place-items-center rounded-full bg-slate-800 text-slate-500 ${className}`}>
+        <div className={`grid place-items-center rounded-full bg-raised text-ink-faint ${className}`}>
             {(user?.username || '?').charAt(0).toUpperCase()}
         </div>
     );
