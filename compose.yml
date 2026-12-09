@@ -2,6 +2,11 @@ name: react-todo
 
 # Deploy: docker compose build && docker compose up -d
 # (frontend is baked into the image at build time; rebuild after frontend changes)
+#
+# NEVER `docker compose down -v` here. The data volumes are declared `external`
+# precisely so that command cannot reach them (verified against a scratch compose
+# project: a normal declared volume is removed by -v, an external one survives
+# with its data intact).
 
 services:
   react-todo:
@@ -25,6 +30,23 @@ services:
     ports:
       - "0.0.0.0:8092:8092"
 
+    # Liveness probe with Node's own fetch (node:22-alpine has no curl).
+    # /api/me unauthenticated answers 401 whenever the server AND Postgres are
+    # reachable — a dead DB surfaces as 500, which is exactly what we want the
+    # container to be judged unhealthy for. Honest limit: a compose healthcheck
+    # makes `docker ps` truthful and gates depends_on; nothing on this host
+    # restarts an unhealthy container by itself.
+    healthcheck:
+      test:
+        - "CMD"
+        - "node"
+        - "-e"
+        - "fetch('http://127.0.0.1:8092/api/me').then((r) => process.exit(r.status === 401 ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
   react-todo-db:
     image: postgres:16-alpine
     container_name: react-todo-db
@@ -47,7 +69,17 @@ networks:
     external: true
 
 volumes:
+  # Data volumes are EXTERNAL on purpose. Compose never creates and never removes
+  # an external volume, so `docker compose down -v` — the single command that
+  # would destroy this app — cannot touch them (react-todo_avatars is compose-owned
+  # today and WOULD be removed; react-todo_pgdata carries no compose labels at all,
+  # an accident of the old react-app -> react-todo rename, so neither is safe by
+  # design today). If a volume is missing, `up -d` fails loudly
+  # (external volume "react-todo_pgdata" not found) instead of silently booting an
+  # empty database.
   pgdata:
+    external: true
     name: react-todo_pgdata
   avatars:
+    external: true
     name: react-todo_avatars
