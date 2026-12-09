@@ -4,6 +4,21 @@ All notable changes to react-todo are documented here.
 
 > Releases before 2.0.0 are not documented individually - the git history was squashed into an initial commit.
 
+## [3.3.2] - 2026-12-09
+
+Fixes for `scripts/restore-drill.sh` (added in 3.3.1), which did not work until someone actually ran it.
+
+### Fixed
+- The scratch database now mirrors production's user and database names (`todos` / `todos`). `pg_dump` output carries `ALTER TABLE public.todos OWNER TO todos` nine times, and **roles are cluster-level, so they are not in the dump** — restoring into a scratch user named `drill` stopped with `role "todos" does not exist`. A real restore into a fresh volume does have that role, which is precisely what the drill is meant to simulate.
+- The readiness gate now waits for a successful query against the target database instead of `pg_isready`: the image's entrypoint starts Postgres, creates the user and `POSTGRES_DB`, then restarts it, and `pg_isready` answers successfully inside that window — the restore died with `database "todos" does not exist`. It now polls `select 1` for up to 60 s and fails with a clear message (pointing at `docker logs`) if it never becomes queryable.
+- The drill deletes any leftover container and volume before starting, so it can never silently restore into a half-initialised volume from an earlier run.
+- The restore's stdout is discarded (`-q -t` and `>/dev/null`): the dump's own `setval` / `set_config` SELECTs printed a wall of numbers over the report. `ON_ERROR_STOP=1` and `set -e` still fail the run on any error, and stderr stays visible.
+
+### Verified
+- `scripts/restore-drill.sh` on today's dump → pass: users 5, todos 31, tags 4, todo_tags 13, sessions 107 (160 rows).
+- `scripts/restore-drill.sh todos-2026-12-01.sql.gz` → pass: users 4, todos 29, tags 4, todo_tags 12, sessions 67 (116 rows) — an older archive restoring smaller, as it should.
+- Both runs removed their own container and volume on exit; the live container stayed `healthy` and was never touched.
+
 ## [3.3.1] - 2026-12-09
 
 Operational hardening: no application code changed, nothing visible in the UI.
