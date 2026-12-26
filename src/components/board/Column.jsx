@@ -29,7 +29,7 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
     const { setNodeRef, isOver } = useDroppable({ id: folded ? `folded-${status.id}` : status.id });
 
     return (
-        <section className="flex w-full flex-col rounded-xl border border-edge bg-column md:w-80 md:shrink-0">
+        <section className="flex w-full flex-col rounded-xl border border-edge bg-column md:min-w-0 md:flex-1">
             <header
                 ref={folded ? setNodeRef : undefined}
                 className={`flex items-center justify-between rounded-t-xl px-4 py-3 transition-colors ${folded ? 'rounded-b-xl' : ''} ${folded && isOver ? 'bg-drop' : ''}`}
@@ -82,7 +82,11 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
                         />
                     ))}
                 </SortableContext>
-                {ids.length === 0 && <p className="m-auto text-xs text-ink-faint">Drop cards here</p>}
+                {shown.length === 0 && (
+                    <p className="m-auto text-xs text-ink-faint">
+                        {ids.length === 0 ? 'Drop cards here' : 'No matches for this filter'}
+                    </p>
+                )}
             </div>
             <AddBar onAdd={onAdd} />
             </>

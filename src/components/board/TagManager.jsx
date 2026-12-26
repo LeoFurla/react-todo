@@ -48,9 +48,9 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex overflow-y-auto bg-scrim p-4" onClick={onClose}>
             <div
-                className="w-full max-w-sm rounded-xl border border-edge-strong bg-surface p-5"
+                className="m-auto w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-edge-strong bg-surface p-5"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="mb-3 flex items-center justify-between">
@@ -87,7 +87,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                         }}
                                     />
                                     <button
-                                        className="text-xs text-success hover:text-success"
+                                        className="rounded bg-raised px-2 py-1 text-xs text-success hover:bg-raised-hover"
                                         onClick={async () => {
                                             try {
                                                 await onRename(t.id, editName);
@@ -105,7 +105,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                 <>
                                     <span className="flex-1 rounded bg-raised px-2 py-1 text-sm text-ink-soft">#{t.name}</span>
                                     <button
-                                        className="text-xs text-ink-muted hover:text-ink-bright"
+                                        className="rounded bg-raised px-2 py-1 text-xs text-ink-muted hover:bg-raised-hover hover:text-ink"
                                         onClick={() => {
                                             setEditId(t.id);
                                             setEditName(t.name);
@@ -114,7 +114,7 @@ export default function TagManager({ tags, onAdd, onRename, onDelete, onClose })
                                         rename
                                     </button>
                                     <button
-                                        className="text-xs text-danger hover:text-danger-soft"
+                                        className="rounded bg-raised px-2 py-1 text-xs text-danger hover:bg-raised-hover hover:text-danger-soft"
                                         onClick={(e) => removeTag(t, e.currentTarget)}
                                     >
                                         delete
