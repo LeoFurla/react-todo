@@ -4,6 +4,21 @@ All notable changes to react-todo are documented here.
 
 > Releases before 2.0.0 are not documented individually - the git history was squashed into an initial commit.
 
+## [3.3.3] - 2026-12-26
+
+Fixes a drag-and-drop bug where the card's status stayed behind in the column it left.
+
+### Fixed
+- After a cross-column drop, the edit modal's **Status** select now shows the column the card landed in. Board state keeps a card's column in two places: `order` (updated live during the drag) and `todoMap[id].status` (refreshed only by `load()`). `onDragEnd` sent the new order but never synced the second one, so the modal opened with the status the drag had just replaced.
+- This was not only cosmetic: **Save** in that modal sent the old status through `PATCH /api/todos/:id`, which moved the card back to the column it had just been dragged out of. Reproduced on the test account: after a Planned to Started drop, Save left `status = planned` in the database.
+- The card's `⋮` menu showed the same stale status: it offered "Move to" the column the card was already in and omitted the one it left. It now lists the two columns the card is actually not in.
+- The status is synced from the same order object that is POSTed to `/api/reorder`, so client and server cannot disagree about where the card is. On touch this matters beyond looks: `api.reorder(...).then(load)` would have needed the refetch to finish first, so a tap on the card right after a drop would still have seen the old status. The sync is local, so the very next tap is already correct.
+- A drag that fails to save still rolls back: `load()` restores both the order and the statuses.
+
+### Verified
+- New uitest regression task `dnd-status-consistency.js` (mobile touch and desktop mouse paths): the card lands in the target column, `/api/board` agrees, the modal select agrees, Save without edits does not undo the move, and the `⋮` menu lists `Move to Planned` / `Move to Completed` only.
+- Against the 3.3.2 image it fails 8 assertions (`modal=planned`, `server_after_save=planned`, `column_after_save=Planned` on both paths). Against this build: `RESULT pass` on both paths.
+
 ## [3.3.2] - 2026-12-09
 
 Fixes for `scripts/restore-drill.sh` (added in 3.3.1), which did not work until someone actually ran it.
