@@ -29,7 +29,7 @@ export default function Column({ status, ids, todoMap, visible, tagList, onAdd, 
     const { setNodeRef, isOver } = useDroppable({ id: folded ? `folded-${status.id}` : status.id });
 
     return (
-        <section className="flex w-full flex-col rounded-xl border border-edge bg-column md:min-w-72 md:flex-1">
+        <section className="flex w-full flex-col rounded-xl border border-edge bg-column md:min-w-0 md:flex-1">
             <header
                 ref={folded ? setNodeRef : undefined}
                 className={`flex items-center justify-between rounded-t-xl px-4 py-3 transition-colors ${folded ? 'rounded-b-xl' : ''} ${folded && isOver ? 'bg-drop' : ''}`}

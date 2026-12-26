@@ -10,7 +10,7 @@ UI polish from the ui-review-audit screenshots.
 
 ### Changed
 - Columns now show "No matches for this filter" when a search or tag filter hides every card in a column, instead of a blank column.
-- Board columns stretch to fill the row on desktop instead of leaving a gap on the right.
+- Board columns stretch to fill the row on desktop instead of leaving a gap on the right. At 768-991px they now shrink as equal flex shares instead of clipping into a horizontal scroll.
 - Profile form is wider and centered on desktop, and the avatar picker is a styled button showing the chosen file name instead of the native file input.
 - TagManager rename, delete, and Save actions are buttons instead of plain text links.
 - Edit and TagManager modals center with `m-auto` and scroll from the top when taller than the viewport, instead of being pushed off-center.

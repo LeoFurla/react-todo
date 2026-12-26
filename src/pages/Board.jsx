@@ -323,7 +323,7 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
                 onDragEnd={handleDragEnd}
                 onDragCancel={handleDragCancel}
             >
-                <main className="flex flex-col gap-4 pb-4 md:flex-row md:items-start md:overflow-x-auto">
+                <main className="flex flex-col gap-4 pb-4 md:flex-row md:items-start">
                     {STATUSES.map((s) => (
                         <Column
                             key={s.id}
