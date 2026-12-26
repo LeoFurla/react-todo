@@ -81,9 +81,9 @@ export default function EditModal({ todo, tags, onSave, onDelete, onClose, onCre
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex overflow-y-auto bg-scrim p-4" onClick={onClose}>
             <div
-                className="w-full max-w-md rounded-xl border border-edge-strong bg-surface p-5"
+                className="m-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-edge-strong bg-surface p-5"
                 onClick={(e) => e.stopPropagation()}
             >
                 <h3 className="mb-4 font-semibold text-ink">Edit todo</h3>

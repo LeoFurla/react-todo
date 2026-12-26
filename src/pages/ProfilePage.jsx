@@ -22,6 +22,7 @@ export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
     const fileRef = useRef(null);
     const [avatarBusy, setAvatarBusy] = useState(false);
     const [avatarMsg, setAvatarMsg] = useState('');
+    const [avatarFileName, setAvatarFileName] = useState('');
 
     // tags
     const [tags, setTags] = useState([]);
@@ -68,6 +69,7 @@ export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
             setAvatar(res.avatar);
             setAvatarMsg('Saved');
             if (fileRef.current) fileRef.current.value = '';
+            setAvatarFileName('');
         } catch (err) {
             setAvatarMsg(err.message);
         } finally {
@@ -139,7 +141,7 @@ export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
                 </div>
             )}
 
-            <div className="flex max-w-xl flex-col gap-4">
+            <div className="mx-auto flex max-w-2xl flex-col gap-4">
                 {/* theme */}
                 <div className="rounded-xl border border-edge bg-surface p-5">
                     <h2 className="mb-3 text-sm font-semibold text-ink-soft">Appearance</h2>
@@ -179,7 +181,17 @@ export default function ProfilePage({ user, theme, onBack, onUserChanged }) {
                     <div className="flex items-center gap-4">
                         <Avatar user={{ username: username || user.username, avatar }} />
                         <div>
-                            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block text-xs text-ink-muted" />
+                            <input
+                                ref={fileRef}
+                                id="avatar-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                className="hidden"
+                                onChange={(e) => setAvatarFileName(e.target.files?.[0]?.name || '')}
+                            />
+                            <label htmlFor="avatar-file" className="btn-secondary cursor-pointer">
+                                {avatarFileName || 'Choose image'}
+                            </label>
                             {avatarMsg && <p className="mt-2 text-xs text-ink-muted">{avatarMsg}</p>}
                         </div>
                     </div>
