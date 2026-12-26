@@ -25,8 +25,6 @@ services:
     volumes:
       - avatars:/avatars
 
-    networks: [ai]
-
     ports:
       - "0.0.0.0:8092:8092"
 
@@ -57,16 +55,11 @@ services:
       POSTGRES_DB: todos
     volumes:
       - pgdata:/var/lib/postgresql/data
-    networks: [ai]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U todos -d todos"]
       interval: 5s
       timeout: 3s
       retries: 12
-
-networks:
-  ai:
-    external: true
 
 volumes:
   # Data volumes are EXTERNAL on purpose. Compose never creates and never removes
