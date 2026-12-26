@@ -125,6 +125,30 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
         return next;
     }
 
+    // During a drag the board's `order` is the truth about which column a card
+    // sits in, while `todoMap[id].status` is a copy that only `load()` refreshes.
+    // Without this sync the two disagree after a cross-column drop, and every
+    // consumer of `todo.status` shows the status the drag just replaced: the edit
+    // modal's Status select (whose Save then writes the old status back, undoing
+    // the drag) and the card menu's "Move to" list (it offers the column the card
+    // is already in and omits the one it left). Done at drag end, where the drop
+    // commits, so a tap right after a drop is already correct without waiting for
+    // a refetch.
+    function syncStatuses(ord) {
+        setTodoMap((cur) => {
+            let next = cur;
+            for (const s of STATUSES) {
+                for (const id of ord[s.id]) {
+                    const t = cur[id];
+                    if (!t || t.status === s.id) continue;
+                    if (next === cur) next = { ...cur };
+                    next[id] = { ...t, status: s.id };
+                }
+            }
+            return next;
+        });
+    }
+
     // Mouse: instant drag (4 px). Touch: hold a card for 250 ms (finger
     // within 8 px) to start dragging; quick swipes scroll instead. Two
     // dedicated sensors are required — NOT PointerSensor alongside
@@ -152,8 +176,11 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
         if (!start) return;
         const latest = orderRef.current;
         if (JSON.stringify(latest) === JSON.stringify(start)) return; // dropped without moving
+        syncStatuses(latest);
         api.reorder(latest).catch((e) => {
             setError(e.message);
+            // The reorder failed: the server's truth rolls both the order and the
+            // statuses synced above back.
             load();
         });
     }
@@ -323,7 +350,9 @@ export default function Board({ user, onLogout, onOpenProfile, theme }) {
 
             {editing && (
                 <EditModal
-                    todo={editing}
+                    // Read the live record, not the object captured at click time:
+                    // `editing` only says which todo is open.
+                    todo={todoMap[editing.id] ?? editing}
                     tags={tagList}
                     onSave={handleSaveEdit}
                     onDelete={() => deleteTodo(editing.id)}
